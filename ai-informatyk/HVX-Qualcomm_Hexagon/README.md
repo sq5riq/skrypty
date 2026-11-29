@@ -1,4 +1,4 @@
-# HVX Benchmarks on Qualcomm Hexagon DSP (ARM64)
+# HVX Benchmarks na Qualcomm Hexagon DSP (ARM64)
 
 Kod testowy dla platformy **Arduino VENTUNO Q**, wykorzystującej procesor Qualcomm Snapdragon z DSP Hexagon i akceleracją **HVX (Hexagon Vector eXtensions)**.
 
