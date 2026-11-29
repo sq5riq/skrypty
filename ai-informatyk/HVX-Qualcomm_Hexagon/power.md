@@ -13,7 +13,27 @@
 | **IDLE (spoczynek)** | 8 min 17 s | 17.85 V | 0.46 A | 7.2 W |
 | **HVX INT8** | 6 min 15 s | 17.71 V | 0.52 A |  9.6 W |
 | **7-Zip + HVX** | 4 min 35 s | 17.53 V | 0.73 A | 13.0 W |
----
+| **LLM CPU** E2B-q4_0 | 4 min 36 s | 16.89 V | 0.80 A | 13.0 W |
+| **LLM GPU** E2B-q4_0 | 4 min 28 s | 17.07 V | 0.82 A | 13.3 W |
+
+```bash
+arduino@SQ5RIQ21:~/.cache/geniex/models/google/gemma-4-E2B-it-qat-q4_0-gguf$ ls -lh
+total 4.1G
+-rw-rw-r-- 1 arduino arduino 942M Nov 29 14:28 gemma-4-E2B-it-mmproj.gguf
+-rw-rw-r-- 1 arduino arduino 3.2G Nov 29 14:28 gemma-4-E2B_q4_0-it.gguf
+-rw-rw-r-- 1 arduino arduino  376 Nov 29 14:28 geniex.json
+```
+```bash
+geniex infer google/gemma-4-E2B-it-qat-q4_0-gguf --compute cpu --nctx 8192 --power-mode burst
+— 6.1 tok/s • 1945 tok • 0.7 s first token —
+HTOP Mem: 6.63G/14.9G
+```
+```bash
+geniex infer google/gemma-4-E2B-it-qat-q4_0-gguf --compute gpu --nctx 8192 --power-mode burst
+— 3.2 tok/s • 2048 tok • 0.8 s first token —
+HTOP Mem: 9.53G/14.9G
+```
+
 ## Test stabilności termicznej (7-Zip + HVX INT8)
 Przeprowadzono 5-minutowy test jednoczesnego obciążenia CPU (`7z b`) oraz jednostki wektorowej (`HVX INT8`). 
 
