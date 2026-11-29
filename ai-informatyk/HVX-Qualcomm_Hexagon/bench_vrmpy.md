@@ -1,4 +1,4 @@
-# Poprawność program (bez nanoszenia poprawek) <br> sprawdzona Claude Opus 5.5 Extra 
+# Poprawność programu (bez nanoszenia poprawek) <br> sprawdzone przez Claude Opus 5.5 Extra 
 
 *Co jest dobrze*
 - Liczenie operacji: jedno vrmpy na wektorze 128 B to 128 mnożeń + 128 dodawań, czyli 256 op. Zgadza się.
