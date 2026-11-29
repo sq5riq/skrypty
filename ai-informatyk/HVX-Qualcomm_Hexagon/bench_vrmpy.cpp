@@ -9,6 +9,7 @@ extern "C" {
     #include "qurt.h"
 }
 
+// Program tesotwany na Arduino VENTUNO Q
 // 1 miliard iteracji * 256 operacji (128 mnożeń + 128 dodawań) = 256 GOPS na wątek
 const uint64_t ITERATIONS = 1000000000ULL;
 
