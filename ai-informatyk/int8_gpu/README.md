@@ -47,3 +47,20 @@ Szybkie ścieżki dla Mali i NVIDIA nie były uruchomione na prawdziwym sprzęci
 - --time 0.5 --repeats 10: dłuższy i dokładniejszy pomiar.
 
 *Czego nie mierzy:* układów NPU (np. NPU 6 TOPS w RK3588) ani Metal na Macach. Na Macu z Apple Silicon zadziała tylko wolniejsza metoda przez OpenCL.
+
+</Claude Opus 5.5 poziom Extra>
+=============================================
+
+**Instalacja:**
+
+```bash
+sudo apt update
+sudo apt install -y --no-install-recommends python3 python3-numpy python3-pyopencl mesa-opencl-icd clinfo
+```
+
+**Uruchomienie (eksperymentalne wsparcie dla Adreno) :**
+
+```bash
+RUSTICL_ENABLE=freedreno python3 int8_bench.py
+```
+
