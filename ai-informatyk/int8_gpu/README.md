@@ -51,7 +51,7 @@ Szybkie ścieżki dla Mali i NVIDIA nie były uruchomione na prawdziwym sprzęci
 </Claude Opus 5.5 poziom Extra>
 =============================================
 
-**Instalacja:**
+**Instalacja (Arduino UNO Q):**
 
 ```bash
 sudo apt update
