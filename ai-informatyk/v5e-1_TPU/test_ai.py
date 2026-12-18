@@ -217,10 +217,11 @@ print(
 print("-" * 65)
 
 for name, device in devices:
-
     for size in SIZES:
-
         for dtype_name, dtype in DTYPES:
+            # Pomiń powolną emulację BF16 na CPU
+            if device.type == "cpu" and dtype == torch.bfloat16:
+                continue
 
             benchmark(
                 name,
