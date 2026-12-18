@@ -2,14 +2,12 @@
 
 Google Colab: wybierz środowisko **TPU**.
 
+W czystym środowisku TPU na Colabie **torch** i **torch_tpu** są już preinstalowane w pasujących do siebie wersjach.
+
 ## Instalacja (terminal)
 
 ```bash
-python -m pip install -U \
-  torch torch_tpu \
-  diffusers transformers accelerate \
-  huggingface_hub safetensors \
-  sentencepiece protobuf pillow tqdm
+pip install -q "git+https://github.com/huggingface/diffusers.git" "transformers>=5.0.0" accelerate sentencepiece protobuf huggingface_hub tqdm pillow
 ```
 
 
