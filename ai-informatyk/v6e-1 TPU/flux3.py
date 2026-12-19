@@ -6,6 +6,17 @@ from typing import Callable
 import torch
 import torch_tpu
 import torch.nn.functional as F
+
+# Experimental workaround for non-contiguous TPU tensors in VAE GroupNorm.
+_original_group_norm = F.group_norm
+
+def group_norm_tpu(input, num_groups, weight=None, bias=None, eps=1e-5):
+    if input.device.type == "tpu":
+        input = input.contiguous()
+    return _original_group_norm(input, num_groups, weight, bias, eps)
+
+F.group_norm = group_norm_tpu
+
 from tqdm.auto import tqdm
 from diffusers import ModularPipeline, ComponentsManager
 from diffusers.modular_pipelines import (
@@ -16,39 +27,8 @@ from transformers.utils import logging as transformers_logging
 
 transformers_logging.set_verbosity_error()
 
-# 1. Czyszczenie pamięci po ewentualnym poprzednim uruchomieniu w tej samej sesji Colab
-for var_name in ["pipe", "base_pipe", "manager", "result", "image"]:
-    if var_name in globals():
-        del globals()[var_name]
-gc.collect()
-if hasattr(torch, "tpu") and hasattr(torch.tpu, "empty_cache"):
-    torch.tpu.empty_cache()
-
-# 2. Bezpieczny workaround dla nieciągłych tensorów TPU w VAE GroupNorm (chroniony przed ponownym nadpisaniem)
-if not getattr(F.group_norm, "_is_tpu_patched", False):
-    _original_group_norm = F.group_norm
-
-    def group_norm_tpu(input, num_groups, weight=None, bias=None, eps=1e-5):
-        if input.device.type == "tpu":
-            input = input.contiguous()
-        return _original_group_norm(input, num_groups, weight, bias, eps)
-
-    group_norm_tpu._is_tpu_patched = True
-    F.group_norm = group_norm_tpu
-
-# 3. Wyłączenie opcjonalnych kerneli Triton/Liger (chronione przed rekurencją)
-if not getattr(PreTrainedModel.from_pretrained, "_is_no_kernel_patched", False):
-    _original_from_pretrained = PreTrainedModel.from_pretrained.__func__
-
-    def from_pretrained_no_kernels(cls, *args, **kwargs):
-        kwargs["use_kernels"] = False
-        return _original_from_pretrained(cls, *args, **kwargs)
-
-    from_pretrained_no_kernels._is_no_kernel_patched = True
-    PreTrainedModel.from_pretrained = classmethod(from_pretrained_no_kernels)
-
-# --- KONFIGURACJA ---
 MODEL_ID = "black-forest-labs/flux-3-image-klein"
+
 PROMPT = (
     "Realistic macro photograph of a hermit crab using a soda can as its shell, "
     "partially emerging from the can, captured with sharp detail and natural colors, "
@@ -57,22 +37,32 @@ PROMPT = (
     "it has a color gradient that start with #FF5733 at the top and transitions "
     "to #33FF57 at the bottom."
 )
-WIDTH, HEIGHT = 1024, 1024
+WIDTH, HEIGHT = 768, 768
 STEPS = 20
 SEED = 42
-OUTPUT = "flux3_output1024.png"
+print(f"SEED: {SEED}")
+
+OUTPUT = "flux3_output768.png"
 DEVICE = "tpu"
 DTYPE = torch.bfloat16
 
-# Weryfikacja dostępności TPU
 try:
     test = torch.ones((2, 2), device=DEVICE)
     (test @ test).cpu()
     del test
 except Exception as exc:
-    raise RuntimeError("TPU niedostępne; sprawdź środowisko wykonawcze Colab TPU.") from exc
+    raise RuntimeError("TPU unavailable; check torch_tpu and Colab TPU runtime") from exc
 
-# Blok callbacku po każdym kroku odszumiania
+# Disable optional Triton/Liger kernels.
+_original_from_pretrained = PreTrainedModel.from_pretrained.__func__
+
+def from_pretrained_no_kernels(cls, *args, **kwargs):
+    kwargs["use_kernels"] = False
+    return _original_from_pretrained(cls, *args, **kwargs)
+
+PreTrainedModel.from_pretrained = classmethod(from_pretrained_no_kernels)
+
+# Callback block runs after each real denoising step.
 class CallbackOnStepEnd(ModularPipelineBlocks):
     @property
     def inputs(self):
@@ -95,36 +85,40 @@ def walk_denoise_loops(block):
     for sub in getattr(block, "sub_blocks", {}).values():
         yield from walk_denoise_loops(sub)
 
-print("\nFLUX.3 IMAGE KLEIN (Colab TPU Fixed)")
-print(f"PyTorch: {torch.__version__} | Device: {DEVICE} | Seed: {SEED}")
+print("\nFLUX.3 IMAGE KLEIN")
+print("PyTorch:", torch.__version__, "| Device:", DEVICE)
+print("Accelerator: Google TPU (TorchTPU)")
 print(f"Model: {MODEL_ID}\nResolution: {WIDTH}x{HEIGHT} | Steps: {STEPS}")
 
-# TPU v5e-1 ma 16 GB HBM, co w pełni wystarcza dla FLUX.3 Klein (bez 9B upsamplera)
-# Unikamy eksperymentalnego auto_cpu_offload, który zawiesza drugie uruchomienie
+# Wymagane dla TPU v5e-1 (16 GB HBM), ponieważ całość modelu waży ~20 GB
 manager = ComponentsManager()
+manager.enable_auto_cpu_offload(device=DEVICE)
 
-print("\nŁadowanie FLUX.3 bez prompt upsamplera...")
+print("\nLoading FLUX.3 without prompt upsampler...")
 start_load = time.time()
 base_pipe = ModularPipeline.from_pretrained(MODEL_ID, components_manager=manager)
 blocks = base_pipe.blocks
 
-if "prompt_upsampler" in blocks.sub_blocks:
-    blocks.sub_blocks.pop("prompt_upsampler")
-    print("9B prompt upsampler usunięty z pipeline'u.")
+if "prompt_upsampler" not in blocks.sub_blocks:
+    raise RuntimeError("Expected prompt_upsampler block not found; stopping safely.")
+blocks.sub_blocks.pop("prompt_upsampler")
+print("9B prompt upsampler removed from pipeline.")
 
 callback_count = 0
 for loop in walk_denoise_loops(blocks):
     loop.sub_blocks["callback"] = CallbackOnStepEnd()
     callback_count += 1
 if callback_count == 0:
-    raise RuntimeError("Nie znaleziono pętli odszumiania; callback nie został zainstalowany.")
+    raise RuntimeError("Denoising loop not found; progress callback not installed.")
 
 pipe = blocks.init_pipeline(MODEL_ID, components_manager=manager)
 pipe.load_components(dtype={"vae": torch.float32, "default": DTYPE})
-pipe.to(DEVICE)
+print(f"Model components indexed in {time.time() - start_load:.1f} seconds")
 
-print(f"Model załadowany w {time.time() - start_load:.1f} s")
-print("\nGenerowanie obrazu (pierwszy krok kompiluje graf XLA, może potrwać ~30-60s)...")
+print("\nGenerating image...")
+print("Prompt:", PROMPT)
+print("UWAGA: Krok 0% trwa zwykle 2-3 minuty (kompilacja grafu XLA + transfer 11GB wag na TPU).")
+print("Kolejne kroki (1/20 -> 20/20) polecą już bardzo szybko.\n")
 
 start = time.time()
 generator = torch.Generator(device="cpu").manual_seed(SEED)
@@ -153,12 +147,12 @@ with tqdm(total=STEPS, desc="Generating", unit="it", dynamic_ncols=True,
 image = result[0]
 output_path = Path(OUTPUT).resolve()
 image.save(output_path)
-print(f"\nZapisano: {output_path}")
-print(f"Czas generowania: {time.time() - start:.1f} s")
+print(f"\nSaved: {output_path}")
+print(f"Generation time: {time.time() - start:.1f} seconds")
 
-# Zwolnienie zasobów po zakończeniu
-del pipe, base_pipe, manager
+# Czyste zamknięcie, aby kolejne uruchomienie `python flux3.py` nie miało zablokowanego TPU
+del pipe, base_pipe, manager, result, image
 gc.collect()
 if hasattr(torch, "tpu") and hasattr(torch.tpu, "empty_cache"):
     torch.tpu.empty_cache()
-
+print("Done.")
