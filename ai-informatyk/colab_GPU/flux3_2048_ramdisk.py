@@ -374,13 +374,15 @@ def main():
     else:
         offload_tag = "GPU"
 
-    # Nazwa pliku wynikowego
+    # Nazwa pliku wynikowego z datą i godziną
+
+    timestamp = time.strftime("%Y%m%d_%H%M%S")
 
     output_file = (
         f"flux3_{mode_tag}_{offload_tag}_"
-        f"{WIDTH}x{HEIGHT}_{seed}.png"
+        f"{WIDTH}x{HEIGHT}_{seed}_{timestamp}.png"
     )
-
+    
     # ====================================================
     # INFORMACJE
     # ====================================================
