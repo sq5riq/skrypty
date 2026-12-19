@@ -44,7 +44,7 @@ df -h /mnt/ramdisk
 
 2. Zaloguj się do Hugging Face (jeśli repozytorium wymaga akceptacji warunków licencji):
    ```bash
-   huggingface-cli login
+   hf auth login
    ```
 
 ### krok 3. Logowanie do Hugging Face i pobieranie modelu na RAMDisk
