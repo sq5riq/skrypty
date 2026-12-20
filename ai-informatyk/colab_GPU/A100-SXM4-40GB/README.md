@@ -75,6 +75,18 @@ print("Logowanie do Hugging Face zakończone.")
 !python flux3_2048_ramdisk.py --model /mnt/ramdisk/FLUX3 --ramdisk none --seed 0 -INT8 --prompt "Locked-off medium shot. A slow breeze ripples the water across the reflection, the tied skiff rocks lightly, soft clouds drift. Audio: faint lapping water, distant gull, no music."
 ```
 
+### 6. Spakowanie i pobranie wygenerowanych obrazów
+```python
+import glob
+from google.colab import files
+
+# Pakuje wszystkie pliki flux3_*.png do jednego archiwum obrazy_flux3.zip
+!zip -q obrazy_flux3.zip flux3_*.png
+
+# Pobiera archiwum na Twój komputer
+files.download("obrazy_flux3.zip")
+```
+
 ---
 
 ## Parametry skryptu
