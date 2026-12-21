@@ -120,7 +120,7 @@ python R:\flux3.py --model R:\FLUX3 --int8 --cpu --seed 42 --prompt "Cyberpunk s
 
 ## 7. Google Colab G4: wariant NVFP4 (jeszcze nieprzetestowany) lub karty NVIDIA RTX50 (Blackwell)
 
-### Pobieranie wag do RAMDisku
+### Pobieranie wag w NVFP4 do RAMDisku
 
 W komórce notebooka Colab:
 ```bash
