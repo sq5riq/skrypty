@@ -1,4 +1,4 @@
-# Flux3_RAMDrive_WINDOWS
+# Flux3 / RTX A2000 6GB / 128 RAM / RAMDrive
 
 Uruchamianie modelu **FLUX.3 (`black-forest-labs/flux-3-image-klein`)** na systemie Windows w całkowicie izolowanym środowisku umieszczonym w pamięci RAM (**RAMDrive**). Rozwiązanie zaprojektowane pod stację roboczą z dużą ilością pamięci operacyjnej (128 GB RAM), małym dyskiem SSD oraz kartą graficzną **NVIDIA RTX A2000 (6 GB VRAM)**.
 
