@@ -1,6 +1,6 @@
 # Flux3 / RTX A2000 6GB / >64 RAM / RAMDrive
 
-Uruchamianie modelu **FLUX.3 (`black-forest-labs/flux-3-image-klein`)** na systemie Windows w całkowicie izolowanym środowisku umieszczonym w pamięci RAM (**RAMDrive**). Rozwiązanie zaprojektowane pod stację roboczą z dużą ilością pamięci operacyjnej (128 GB RAM), małym dyskiem SSD oraz kartą graficzną **NVIDIA RTX A2000 (6 GB VRAM)**.
+Uruchamianie modelu **FLUX.3 (`black-forest-labs/flux-3-image-klein`)** na systemie Windows w całkowicie izolowanym środowisku umieszczonym w pamięci RAM (**RAMDrive**). Rozwiązanie zaprojektowane pod stację roboczą z dużą ilością pamięci operacyjnej.
 
 ## Dlaczego RAMDrive?
 * **Zero zużycia dysku SSD:** Środowisko wirtualne Pythona (`flux3`), pamięć podręczna instalatora (`uv`), cache Hugging Face oraz wagi modelu są przechowywane wyłącznie w ulotnej pamięci RAM (`R:\`).
@@ -73,7 +73,7 @@ uv pip install torch torchvision --reinstall --index-url $pt_url
 
 # 3. Najnowsza wersja diffusers z GitHuba (obsługa ModularPipeline / FLUX.3)
 $diff_repo = "git+https://github.com" + "/huggingface/diffusers.git"
-uv pip install \$diff_repo
+uv pip install $diff_repo
 
 # 4. Weryfikacja wykrywania karty graficznej
 python -c "import torch; print('CUDA:', torch.cuda.is_available(), '| GPU:', torch.cuda.get_device_name(0))"
@@ -103,11 +103,11 @@ $script_url = "https://raw." + "githubusercontent.com" + "/sq5riq/skrypty/main/a
 (Invoke-WebRequest -Uri $script_url).Content -replace "WIDTH, HEIGHT = 2048, 2048", "WIDTH, HEIGHT = 512, 512" | Set-Content -Path "R:\flux3.py" -Encoding UTF8
 ```
 
-Następnie przejdź do folderu na dysku SSD, w którym mają zapisywać się wygenerowane obrazy (np. na Pulpit), i uruchom generator z kwantyzacją `--int8` oraz zrzucaniem warstw do 128 GB RAM (`--cpu`):
+Następnie przejdź do folderu na dysku SSD, w którym mają zapisywać się wygenerowane obrazy (np. na Pulpit), i uruchom generator z kwantyzacją `--int8` oraz zrzucaniem warstw do RAM (`--cpu`):
 
 ```powershell
 # Przejście na Pulpit (aby wygenerowane obrazy .png zapisały się na stałym dysku, a nie w RAM)
-cd \$HOME\Desktop
+cd $HOME\Desktop
 
 # Uruchomienie generowania
 python R:\flux3.py --model R:\FLUX3 --int8 --cpu
@@ -116,4 +116,17 @@ python R:\flux3.py --model R:\FLUX3 --int8 --cpu
 *(Opcjonalnie z własnym opisem i stałym ziarnem losowości)*:
 ```powershell
 python R:\flux3.py --model R:\FLUX3 --int8 --cpu --seed 42 --prompt "Cyberpunk street at night, photorealistic, 8k"
+```
+
+## 7. Google Colab G4: wariant NVFP4 (jeszcze nieprzetestowany) lub karty NVIDIA RTX50 (Blackwell)
+
+### Pobieranie wag do RAMDisku
+
+W komórce notebooka Colab:
+```bash
+!hf download black-forest-labs/flux-3-image-klein \
+  --include "variants/nvfp4/*" \
+  --exclude "transformer/*" "prompt_upsampler/*" "variants/fp8r/*" \
+  --local-dir /mnt/ramdisk/FLUX3
+!python flux3.py --model /mnt/ramdisk/FLUX3 --ramdisk /mnt/ramdisk --nvfp4 --cpu
 ```
