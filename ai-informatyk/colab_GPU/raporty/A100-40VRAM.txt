@@ -1,4 +1,4 @@
-Nieudane połączenie z G4 – połączono z A100 (duża pamięć / 80 GB VRAM)
+Nieudane połączenie z G4 – połączono z A100 (duża pamięć / 40 GB VRAM)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 === RAPORT DIAGNOSTYCZNY (2026-12-21 13:24:44) ===
