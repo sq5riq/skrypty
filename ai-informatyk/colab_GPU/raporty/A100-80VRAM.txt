@@ -1,0 +1,45 @@
+Nieudane połączenie z G4 – połączono z A100 (duża pamięć / 80 GB VRAM)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+=== RAPORT DIAGNOSTYCZNY (2026-12-21 13:24:44) ===
+
+--- 1. GPU (NVIDIA-SMI) ---
+GPU: NVIDIA A100-SXM4-40GB | Użyty VRAM: 0 MB / 40960 MB | Obciążenie: 0%
+
+--- 2. PAMIĘĆ RAM SYSTEMOWA (free -h) ---
+               total        used        free      shared  buff/cache   available
+Mem:            83Gi       1.9Gi        79Gi       2.6Mi       3.4Gi        81Gi
+Swap:             0B          0B          0B
+
+--- 3. ZAJĘTOŚĆ RAMDISKU (/mnt/ramdisk) ---
+Katalog /mnt/ramdisk nie istnieje.
+
+--- 4. DYSK SYSTEMOWY COLABA (/content) ---
+overlay         236G  135M  236G   1% /
+
+
+7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
+ 64-bit locale=en_US.UTF-8 Threads:12 OPEN_MAX:1048576
+
+Compiler: 13.2.0 GCC 13.2.0: SSE2
+Linux : 6.6.159+ : #1 SMP Thu Oct 22 03:07:54 UTC 2026 : x86_64 : KVMKVMKVM : [8B]
+PageSize:4KB THP:madvise hwcap:6 hwcap2:2
+Intel(R) Xeon(R) CPU @ 2.20GHz (50657) 
+
+1T CPU Freq (MHz):  2860  2868  2870  2865  2865  2869  2872
+6T CPU Freq (MHz): 598% 2861   599% 2865  
+
+RAM size:   85477 MB,  # CPU hardware threads:  12
+RAM usage:   2669 MB,  # Benchmark threads:     12
+
+                       Compressing  |                  Decompressing
+Dict     Speed Usage    R/U Rating  |      Speed Usage    R/U Rating
+         KiB/s     %   MIPS   MIPS  |      KiB/s     %   MIPS   MIPS
+
+22:      33984   956   3457  33060  |     283994  1119   2164  24216
+23:      32623   979   3396  33239  |     283049  1130   2167  24485
+24:      32632  1007   3485  35087  |     282426  1140   2174  24781
+25:      32715  1044   3579  37353  |     278676  1142   2172  24795
+----------------------------------  | ------------------------------
+Avr:     32988   996   3479  34685  |     282036  1133   2169  24569
+Tot:            1065   2824  29627
