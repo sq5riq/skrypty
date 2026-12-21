@@ -7,7 +7,12 @@ from typing import Callable
 
 import torch
 from tqdm.auto import tqdm
-from diffusers import ModularPipeline, ComponentsManager
+from diffusers import (
+    BFLQuantizationConfig,
+    ComponentsManager,
+    Flux3Transformer2DModel,
+    ModularPipeline,
+)
 from diffusers.modular_pipelines import (
     InputParam, LoopSequentialPipelineBlocks, ModularPipelineBlocks
 )
@@ -44,6 +49,12 @@ def parse_args():
 
     parser = argparse.ArgumentParser(
         description="Uniwersalny generator FLUX.3"
+    )
+
+    parser.add_argument(
+        "--nvfp4", "-NVFP4",
+        action="store_true",
+        help="Używa wariantu NVFP4 (dla GPU NVIDIA Blackwell)"
     )
 
     parser.add_argument(
@@ -358,7 +369,13 @@ def main():
 
     # Nazwa trybu
 
-    if args.int8:
+    if args.nvfp4 and args.int8:
+        print("[UWAGA] Tryb --nvfp4 wyklucza --int8. Wyłączam --int8.")
+        args.int8 = False
+
+    if args.nvfp4:
+        mode_tag = "NVFP4"
+    elif args.int8:
         mode_tag = "INT8"
     elif dtype == torch.bfloat16:
         mode_tag = "BF16"
@@ -508,12 +525,39 @@ def main():
         components_manager=manager
     )
 
-    pipe.load_components(
-        dtype={
-            "vae": torch.float32,
-            "default": dtype
-        }
-    )
+    if args.nvfp4:
+        print("[NVFP4] Ładowanie komponentów bazowych i transformera NVFP4...")
+        pipe.load_components(
+            dtype={"vae": torch.float32, "default": dtype},
+            ignore_components=["transformer"],
+        )
+
+        local_nvfp4 = Path(active_model_path) / "variants" / "nvfp4" / "model.safetensors"
+        if local_nvfp4.exists():
+            nvfp4_weights = str(local_nvfp4)
+        else:
+            from huggingface_hub import hf_hub_download
+            nvfp4_weights = hf_hub_download(
+                repo_id=active_model_path,
+                filename="variants/nvfp4/model.safetensors",
+            )
+
+        transformer_nvfp4 = Flux3Transformer2DModel.from_single_file(
+            nvfp4_weights,
+            config=active_model_path,
+            subfolder="variants/nvfp4",  # <-- ZMIANA z "transformer" na "variants/nvfp4"
+            quantization_config=BFLQuantizationConfig(compute_dtype=dtype),
+            dtype=dtype,
+        )
+        pipe.update_components(transformer=transformer_nvfp4)
+    else:
+        pipe.load_components(
+            dtype={
+                "vae": torch.float32,
+                "default": dtype
+            }
+        )
+
 
     # ====================================================
     # 4. KWANTYZACJA INT8
