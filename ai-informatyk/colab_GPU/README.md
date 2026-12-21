@@ -10,27 +10,27 @@ Skrypt został zoptymalizowany pod kątem dużych rozdzielczości i ochrony dysk
 
 ---
 
-## Część 1: Utworzenie RAMDisku (20 GB) i pobranie modelu
+## Część 1: Utworzenie RAMDisku (30 GB) i pobranie modelu
 
-### Krok 1. Założenie dysku w pamięci RAM (20 GB)
+### Krok 1. Założenie dysku w pamięci RAM (30 GB)
 
 #### Opcja A: Windows 10 / 11 ([OSFMount](https://www.osforensics.com/tools/mount-disk-images.html))
 1. Pobierz i zainstaluj darmowy program **[OSFMount](https://www.osforensics.com/tools/mount-disk-images.html)** (wersja 64-bit).
-2. Otwórz **Wiersz polecenia (CMD) lub PowerShell jako Administrator** i utwórz dysk `R:` o pojemności **20 GB**:
+2. Otwórz **Wiersz polecenia (CMD) lub PowerShell jako Administrator** i utwórz dysk `R:` o pojemności **30 GB**:
    ```cmd
-   & "C:\Program Files\OSFMount\OSFMount.com" -a -t vm -s 20G -o format:NTFS:"RAMDisk" -m R:
+   & "C:\Program Files\OSFMount\OSFMount.com" -a -t vm -s 30G -o format:NTFS:"RAMDisk" -m R:
    ```
 *(Aby usunąć RAMDisk po zakończeniu pracy i zwolnić RAM, wpisz jako Administrator: `& "C:\Program Files\OSFMount\OSFMount.com" -d -m R:`)*
 
 
 #### Opcja B: Linux / Google Colab (A100 / G4 z dużą ilością RAM)
-Zamontuj system plików `tmpfs` o pojemności min. **20 GB** w katalogu `/mnt/ramdisk`:
+Zamontuj system plików `tmpfs` o pojemności min. **30 GB** w katalogu `/mnt/ramdisk`:
 ```bash
 sudo mkdir -p /mnt/ramdisk
-sudo mount -t tmpfs -o size=20G tmpfs /mnt/ramdisk
+sudo mount -t tmpfs -o size=30G tmpfs /mnt/ramdisk
 df -h /mnt/ramdisk
 ```
-*(W Google Colab pomiń `sudo`: `!mkdir -p /mnt/ramdisk && mount -t tmpfs -o size=20G tmpfs /mnt/ramdisk`).*
+*(W Google Colab pomiń `sudo`: `!mkdir -p /mnt/ramdisk && mount -t tmpfs -o size=30G tmpfs /mnt/ramdisk`).*
 
 ---
 
