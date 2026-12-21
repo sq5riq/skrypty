@@ -59,7 +59,7 @@ R:\flux3\Scripts\Activate.ps1
 
 ---
 
-## 4. Instalacja pakietów (CUDA + Diffusers + TorchAO)
+## 4. Instalacja pakietów (CUDA + Diffusers)
 
 W aktywnym środowisku `(flux3)` zainstaluj wszystkie wymagane zależności dla karty **RTX A2000 6 GB**:
 
@@ -71,14 +71,11 @@ uv pip install transformers accelerate tqdm huggingface_hub sentencepiece protob
 $pt_url = "https://download." + "pytorch.org" + "/whl/cu128"
 uv pip install torch torchvision --reinstall --index-url $pt_url
 
-# 3. Biblioteka torchao (wymagana do kwantyzacji w locie --int8)
-uv pip install torchao
-
-# 4. Najnowsza wersja diffusers z GitHuba (obsługa ModularPipeline / FLUX.3)
+# 3. Najnowsza wersja diffusers z GitHuba (obsługa ModularPipeline / FLUX.3)
 $diff_repo = "git+https://github.com" + "/huggingface/diffusers.git"
 uv pip install \$diff_repo
 
-# 5. Weryfikacja wykrywania karty graficznej
+# 4. Weryfikacja wykrywania karty graficznej
 python -c "import torch; print('CUDA:', torch.cuda.is_available(), '| GPU:', torch.cuda.get_device_name(0))"
 ```
 
@@ -101,9 +98,9 @@ hf download black-forest-labs/flux-3-image-klein --exclude "variants/*" --local-
 Pobierz skrypt bezpośrednio z repozytorium na RAM-dysk (`R:\flux3.py`) wraz z automatyczną zmianą domyślnej rozdzielczości z `2048x2048` na `512x512` (pod kartę graficzną 6 GB VRAM):
 
 ```powershell
-# Pobranie skryptu i ustawienie rozdzielczości 512x512
-\$script_url = "https://raw." + "githubusercontent.com" + "/sq5riq/skrypty/main/ai-informatyk/colab_GPU/flux3_2048_ramdisk.py"
-(Invoke-WebRequest -Uri \$script_url).Content -replace "WIDTH, HEIGHT = 2048, 2048", "WIDTH, HEIGHT = 512, 512" | Set-Content -Path "R:\flux3.py" -Encoding UTF8
+# Pobranie skryptu i ustawienie rozdzielczości 512x512 (Y, ENTER)
+$script_url = "https://raw." + "githubusercontent.com" + "/sq5riq/skrypty/main/ai-informatyk/colab_GPU/flux3_2048_ramdisk.py"
+(Invoke-WebRequest -Uri $script_url).Content -replace "WIDTH, HEIGHT = 2048, 2048", "WIDTH, HEIGHT = 512, 512" | Set-Content -Path "R:\flux3.py" -Encoding UTF8
 ```
 
 Następnie przejdź do folderu na dysku SSD, w którym mają zapisywać się wygenerowane obrazy (np. na Pulpit), i uruchom generator z kwantyzacją `--int8` oraz zrzucaniem warstw do 128 GB RAM (`--cpu`):
