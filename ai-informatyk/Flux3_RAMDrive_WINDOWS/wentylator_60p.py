@@ -45,8 +45,14 @@ def przywroc_auto():
         pynvml.nvmlShutdown()
 
 if __name__ == "__main__":
-    # Przykład: ustawienie wentylatorów na 60%
-    ustaw_wentylator(60)
-    
-    # Aby przywrócić tryb auto, odkomentuj poniższą linię:
-    # przywroc_auto()
+    if len(sys.argv) > 1:
+        argument = sys.argv[1].lower()
+        
+        if argument == "auto":
+            auto()
+        elif argument.isdigit():
+            ustaw_wentylator(int(argument))
+        else:
+            print("Nieznany parametr. Użyj: 0-100 lub auto")
+    else:
+        print("Podaj parametr! Przykład: python fan.py 60 lub python fan.py auto")
