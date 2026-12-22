@@ -1,4 +1,4 @@
-L4 (Tesla T4) / Duża ilość pamięci RAM: NIE
+T4 (Tesla T4) / Duża ilość pamięci RAM: NIE
 Wskaźnik wykorzystania: ok. 1.32 na godzinę
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Tue Dec 22 04:18:38 2026       
