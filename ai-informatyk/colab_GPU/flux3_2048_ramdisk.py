@@ -289,8 +289,8 @@ def apply_int8_quantization(pipe):
     try:
 
         from torchao.quantization import (
-            Int8WeightOnlyConfig,
-            quantize_
+            comp,
+            Int8WeightOnlyConfig
         )
 
     except ImportError:
