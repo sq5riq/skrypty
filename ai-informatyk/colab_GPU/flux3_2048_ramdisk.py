@@ -289,7 +289,7 @@ def apply_int8_quantization(pipe):
     try:
 
         from torchao.quantization import (
-            int8_weight_only,
+            Int8WeightOnlyConfig,
             quantize_
         )
 
@@ -324,7 +324,7 @@ def apply_int8_quantization(pipe):
 
             quantize_(
                 comp,
-                int8_weight_only()
+                Int8WeightOnlyConfig()
             )
 
             print(
