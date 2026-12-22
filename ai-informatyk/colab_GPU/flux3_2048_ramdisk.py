@@ -282,15 +282,15 @@ def walk_denoise_loops(block):
 
 def apply_int8_quantization(pipe):
     """
-    Kwantyzuje ciężkie komponenty:
-    transformer i text encoder do INT8.
+    Kwantyzuje ciężkie komponenty na GPU i zwalnia VRAM,
+    aby uniknąć błędów alokacji przy CPU offload.
     """
 
     try:
 
         from torchao.quantization import (
-            comp,
-            Int8WeightOnlyConfig
+            Int8WeightOnlyConfig,
+            quantize_
         )
 
     except ImportError:
@@ -304,6 +304,8 @@ def apply_int8_quantization(pipe):
         "[INT8] Kwantyzacja wag modelu do INT8 "
         "(oszczędność VRAM/RAM)..."
     )
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
 
     for name in [
         "transformer",
@@ -322,14 +324,22 @@ def apply_int8_quantization(pipe):
             and isinstance(comp, torch.nn.Module)
         ):
 
+            if device == "cuda":
+                comp.to("cuda")
+
             quantize_(
                 comp,
                 Int8WeightOnlyConfig()
             )
 
+            if device == "cuda":
+                comp.to("cpu")
+                torch.cuda.empty_cache()
+
             print(
                 f" -> Skwantyzowano: {name}"
             )
+
 
 
 # ========================================================
