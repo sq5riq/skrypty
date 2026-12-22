@@ -1,0 +1,30 @@
+CPU / Duża ilość pamięci RAM: NIE
+Wskaźnik wykorzystania: ok. 0.08 na godzinę
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/content# 7z b
+
+7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
+ 64-bit locale=en_US.UTF-8 Threads:2 OPEN_MAX:1048576
+
+Compiler: 13.2.0 GCC 13.2.0: SSE2
+Linux : 6.6.159+ : #1 SMP Thu Oct 22 03:07:54 UTC 2026 : x86_64 : KVMKVMKVM : [AB]
+PageSize:4KB THP:madvise hwcap:2 hwcap2:2
+Intel(R) Xeon(R) CPU @ 2.20GHz (406F0) 
+
+1T CPU Freq (MHz):  2604  2632  2623  2635  2636  2627  2644
+1T CPU Freq (MHz): 100% 2618    98% 2569  
+
+RAM size:   12975 MB,  # CPU hardware threads:   2
+RAM usage:    444 MB,  # Benchmark threads:      2
+
+                       Compressing  |                  Decompressing
+Dict     Speed Usage    R/U Rating  |      Speed Usage    R/U Rating
+         KiB/s     %   MIPS   MIPS  |      KiB/s     %   MIPS   MIPS
+
+22:       3155   113   2728   3070  |      44851   194   1978   3829
+23:       3380   122   2832   3444  |      39986   175   1979   3461
+24:       4272   150   3065   4594  |      38335   170   1977   3365
+25:       3962   144   3145   4525  |      42893   193   1977   3818
+----------------------------------  | ------------------------------
+Avr:      3692   132   2943   3908  |      41516   183   1978   3618
+Tot:             157   2460   3763
