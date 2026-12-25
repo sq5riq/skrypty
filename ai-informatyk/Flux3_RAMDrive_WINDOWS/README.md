@@ -14,6 +14,10 @@ Uruchamianie modelu **FLUX.3 (`black-forest-labs/flux-3-image-klein`)** na syste
 2. Kliknij **Mount new...** i wybierz opcję **Empty RAM drive**.
 3. Ustaw rozmiar dysku (**Drive size**): minimum **40 GB**.
 4. W sekcji **Drive emulation** wybierz **Physical Drive Emulation**, a następnie kliknij **Mount**.
+```powershell
+# lub punkt 1 do 4 w PowerShell w trybie administratora
+& 'C:\Program Files\OSFMount\OSFMount.com' -a -t vm -o physical -s 40G
+```
 5. Otwórz systemowe narzędzie **Zarządzanie dyskami** (*Disk Management*), potwierdź **Inicjowanie dysku** klikając **OK**.
 6. Kliknij prawym przyciskiem myszy na nowo utworzonym, nieprzydzielonym obszarze dysku i wybierz **Nowy wolumin prosty...**
 7. Przypisz literę dysku **R:** oraz sformatuj go w systemie plików **NTFS**.
