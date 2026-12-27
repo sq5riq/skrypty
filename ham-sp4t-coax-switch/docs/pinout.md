@@ -110,16 +110,17 @@ Podział przekaźników wykonawczych wewnątrz skrzynki:
 
 ### A. [DÓŁ] Złącze sygnałowe LAN (RJ45 – listwa śrubowa)
 
-| Pasywne PoE | Pin RJ45 | Przekaźnik | Sygnał | Funkcja / Opis |
-| :---: | :---: | :---: | :--- | :--- |
-| — | **1** | **P1** | **SP4T #1: Cewka 1** | **podaje `GND` na pin 2 (SP4T #1 – Port 1: KF)** |
-| — | **2** | **P2** | **SP4T #1: Cewka 2** | **podaje `GND` na pin 3 (SP4T #1 – Port 2: 70 cm)** |
-| — | **3** | **P5** | **PA: PTT** | Kluczowanie nadawania (PTT) na pinie 4 (GX16-7 #1) |
-| (**+**) | **4** | **P3 + P4** | **SP4T #1: Cewka 3 + EN PA** | **P3: podaje `GND` na pin 4 (SP4T #1 – 23 cm)** + **P4: podaje `+12,5 V` na pin 3 (PA)** * |
-| (**+**) | **5** | — | **`+13,8 V AUX`** | Napięcie pomocnicze z dołu (przetwornica `5 V`, MCU oraz dolna magistrala BUS) ** |
-| — | **6** | — | **`RS-485 A+`** | Magistrala danych RS-485 (linia nieodwracająca) |
-| (**-**) | **7** | — | **`RS-485 B-`** | Magistrala danych RS-485 (linia odwracająca) *** |
-| (**-**) | **8** | — | **`GND (AUX)`** | Masa zasilania pomocniczego oraz magistrali danych RS-485 |
+| Pin RJ45 | Kolor / Para (T568B) | Przekaźnik | Sygnał | Funkcja / Opis |
+| :---: | :--- | :---: | :--- | :--- |
+| **1** | Biało-pomarańczowy (Para 2) | **P1** | **SP4T #1: Cewka 1** | **podaje `GND` na pin 2 (SP4T #1 – Port 1: KF)** |
+| **2** | Pomarańczowy (Para 2) | **P2** | **SP4T #1: Cewka 2** | **podaje `GND` na pin 3 (SP4T #1 – Port 2: 70 cm)** |
+| **3** | Biało-zielony (Para 3) | **P5** | **PA: PTT** | Kluczowanie nadawania (PTT) na pinie 4 (GX16-7 #1) |
+| **4** | Niebieski (Para 1) | — | **`RS-485 A+`** | Magistrala danych RS-485 (linia nieodwracająca) |
+| **5** | Biało-niebieski (Para 1) | — | **`RS-485 B-`** | Magistrala danych RS-485 (linia odwracająca) |
+| **6** | Zielony (Para 3) | **P3 + P4** | **SP4T #1: Cewka 3 + EN PA** | **P3: podaje `GND` na pin 4 (SP4T #1 – 23 cm)** + **P4: podaje `+12,5 V` na pin 3 (PA)** * |
+| **7** | Biało-brązowy (Para 4) | — | **`+13,8 V AUX`** | Napięcie pomocnicze z dołu (przetwornica `5 V`, MCU oraz dolna magistrala BUS) ** |
+| **8** | Brązowy (Para 4) | — | **`GND (AUX)`** | Masa zasilania pomocniczego, sterowania oraz magistrali danych RS-485 |
+
 
 ### B. Sterowanie lokalne z mikrokontrolera (MCU → Górny przekaźnik SP4T #2)
 
