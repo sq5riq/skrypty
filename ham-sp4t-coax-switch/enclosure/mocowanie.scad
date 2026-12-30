@@ -1,7 +1,7 @@
 // Marcin SQ5RIQ / https://marcinnoga75.blogspot.com
 
 // TULEJKA x2 (góra i dół)
-translate([100,0,0]) rotate([0,0,-90]) difference() {
+translate([100,0,0]) rotate([180,0,-90]) difference() {
 
 //zewnetrzna  sciana + faza na dole
 union() {
@@ -9,7 +9,6 @@ translate([0,0,2])
 cylinder(d=75.2,h=20-4,center=true,$fn=360);
 translate([0,0,-8])
 cylinder(d2=75.2,d1=75.2-4,h=4,center=true,$fn=360);
-
 }
 
 // na przewod od sterowania
@@ -23,11 +22,11 @@ union() {           // wzgledem obudowy o 4mm
 
 cylinder(d=64,h=20,center=true,$fn=360); // wewnetrzna sciana
 
-rotate([0,0,45])
+rotate([0,0,60])
 translate([0,64/2+0.9,8 ])
 cube([4,2,5],center=true); // wciecie na wkret w przekazniku
 
-rotate([0,0,-45]) 
+rotate([0,0,-60]) 
 translate([0,64/2+0.9,8])
 cube([4,2,5],center=true); // wciecie na wkret w przekazniku
 }
@@ -35,7 +34,6 @@ cube([4,2,5],center=true); // wciecie na wkret w przekazniku
 }
 
 // MOCOWANIE / TRZYMANIE DOLNE ROZPREZNE 
-rotate([180,0,0])
 difference() {
 
 union() {
@@ -45,20 +43,9 @@ cylinder(d=85,h=10,center=true,$fn=360); // zewnetrzna
 cylinder(d=75,h=10,center=true,$fn=360); // wewnetrzna
 translate([30,0,0]) cube([40,40,20],center=true); 
 //  przeciecie piersciena rozpreznego
-}
 
-translate([33,18,0])  //ucho 1
-difference() {
-
-cylinder(d=10,h=10,center=true,$fn=360);
-cylinder(d=4,h=10,center=true,$fn=360); 
-}
-
-translate([33,-18,0]) //ucho 2
-difference() {
-
-cylinder(d=10,h=10,center=true,$fn=360);
-cylinder(d=4,h=10,center=true,$fn=360); 
+translate([34,0,0]) cube([2,42,20],center=true); 
+//  przeciecie piersciena rozpreznego
 }
 
 intersection() {     //podpora 1 / trzymanie od dołu przekaznika
