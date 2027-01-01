@@ -154,4 +154,11 @@ nvidia-smi -rgc
 
 ## 9. Test Flux3 na RTX A2000 6GB
 
-w przygotowaniu ...
+
+| Format | GPU Clock AVG | Memory Used Max | Czas ładowania | Czas generowania |
+| :--- | :---: | :---: | :---: | :---: |
+| BF16 | 1320 MHz | 2170 MB | 10 s | 55 s |
+| INT8 | 1250 MHz | 2174 MB | 20 s | 50 s |
+| FP8 | 1280 MHz | 2170 MB | 10 s | 55 s |
+| NVFP4 | 1280 MHz | 2170 MB | 26 s | 53 s |
+
