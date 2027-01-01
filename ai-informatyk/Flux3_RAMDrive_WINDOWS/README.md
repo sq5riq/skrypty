@@ -141,7 +141,19 @@ python.exe .\flux3_ramdisk_v2.py --ramdisk none --model R:\flux3 --nvfp4-dequant
 
 ```
 ## 8. Underclocking rdzenia GPU
-**Ograniczenie VRAM**: Gdy rozmiar modelu przekracza pamięć GPU, następuje automatycznie włączenie trybu **offloading do RAM po PCIe**, co powoduje spadek wydajności o rząd wielkości. Zalecany jest wtedy **underclocking rdzenia GPU** przy pozostawieniu maksymalnego taktowania pamięci VRAM.
+**Ograniczenie VRAM**: Gdy rozmiar modelu przekracza pamięć GPU, następuje automatycznie włączenie trybu **offloading do RAM po PCIe**, co powoduje spadek wydajności o rząd wielkości. Zalecany jest wtedy **underclocking rdzenia GPU** przy pozostawieniu maksymalnego taktowania pamięci VRAM. 
+
+
+## 8. Underclocking rdzenia GPU
+
+> [!WARNING]
+> Pomimo ustawienia prędkości wentylatora na 100%, karta maksymalnie obciążona obliczeniami po kilku minutach osiąga w punkcie Hot Spot temperaturę 100°C, a taktowanie zegara GPU zostaje ograniczone do ok. 1050 MHz. Z tego względu dłuższe testy będą wykonywane przy obniżonym taktowaniu do 795 MHz.
+
+* **Ograniczenie VRAM i wąskie gardło PCIe:** Gdy rozmiar modelu przekracza pojemność pamięci VRAM, następuje automatyczne uruchomienie trybu **offloadingu do pamięci operacyjnej (RAM) przez magistralę PCIe**. Powoduje to spadek wydajności o rząd wielkości – w tym scenariuszu wąskim gardłem staje się przepustowość magistrali, a nie moc obliczeniowa samego rdzenia.
+
+* **Brak spadku wydajności (a nawet jej wzrost):** Obniżenie zegara rdzenia podczas **offloadingu** nie spowalnia wykonywania obliczeń, ponieważ rdzeń i tak oczekuje na transfer danych z RAM. Co więcej, ograniczenie poboru mocy zapobiega przegrzewaniu się układu (*thermal throttling*), które w przeciwnym razie wymusiłoby automatyczną redukcję taktowania pamięci VRAM – a to bezpośrednio uderza w szybkość przetwarzania.
+
+
 
 ```powershell
 #blokuje zakres zegarów rdzenia (od 210 MHz do 795 MHz)
@@ -154,7 +166,7 @@ nvidia-smi -rgc
 
 ## 9. Test Flux3 na RTX A2000 6GB
 
-
+**1024x1024** 
 | Format | GPU Clock AVG | Memory Used Max | Czas ładowania | Czas generowania |
 | :--- | :---: | :---: | :---: | :---: |
 | BF16 | 1320 MHz | 2170 MB | 10 s | 55 s |
@@ -162,3 +174,14 @@ nvidia-smi -rgc
 | FP8 | 1280 MHz | 2170 MB | 10 s | 55 s |
 | NVFP4 | 1280 MHz | 2170 MB | 26 s | 53 s |
 
+> [!NOTE]
+> Pomimo ustawienia wentylatorów na 100%, karta maksymalnie obciążona obliczeniami po kilku minutach osiąga w punkcie Hot Spot temperaturę 100°C, a taktowanie zegara GPU zostaje ograniczone do ok. 1050 MHz. Z tego względu dłuższe testy będą wykonywane przy obniżonym taktowaniu do 795 MHz.
+
+**BF16** | GPU Clock **795 MHz** | Memory Clock **1425.25 MHz**
+| Rozmiar | VRAM | VRAM +<br>Shared RAM | RAM | Power AVG | PCIe RX 99% [max]*<br>Bus Interface Load | Czas<br>generowania |
+| :--- | :---: | :---: | :---: | :---: | :---: |:---: |
+| 2048x2048 | 5903 MB | 6 GB | 18.5 GB |  45 W |  1% | 6 minut |
+| 2560x2560 | 6108 MB | 9 GB | 18.5 GB |  25.8 W | 7.93 [12.38] GB/s<br>AVG 40%; MAX 58% | 80 miunt |
+| 3072x2072 | xxxx MB | xx GB | xxx GB |  - | xx% | ~4 godziny|
+| 4096x4096 | xxxx MB | xx GB | xxx GB |  - | xx% | ~12 godzin |
+* **Interfejs:** PCIe 4.0 x16 (praca w trybie **PCIe 3.0 x16** z uwagi na ograniczenia kontrolera w Intel Core i7-9700).
