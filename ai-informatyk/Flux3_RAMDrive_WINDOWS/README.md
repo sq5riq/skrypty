@@ -177,11 +177,11 @@ nvidia-smi -rgc
 > [!NOTE]
 > Pomimo ustawienia wentylatorów na 100%, karta maksymalnie obciążona obliczeniami po kilku minutach osiąga w punkcie Hot Spot temperaturę 100°C, a taktowanie zegara GPU zostaje ograniczone do ok. 1050 MHz. Z tego względu dłuższe testy będą wykonywane przy obniżonym taktowaniu do 795 MHz.
 
-**BF16** | GPU Clock **795 MHz** | Memory Clock **1425.25 MHz**
-| Rozmiar | VRAM | VRAM +<br>Shared RAM | RAM | Power AVG | PCIe RX 99% [max]*<br>Bus Interface Load | Czas<br>generowania |
+**BF16** | GPU Clock **795 MHz** | Memory Clock **1425.25 MHz** | kroki: 16 | SEED 42
+| Rozmiar | VRAM | VRAM +<br>Shared RAM | RAM | Power AVG | PCIe Avg [RX 99%]*<br>Bus Interface Load | Czas<br>generowania |
 | :--- | :---: | :---: | :---: | :---: | :---: |:---: |
 | 2048x2048 | 5903 MB | 6 GB | 18.5 GB |  45 W |  1% | 6 minut |
-| 2560x2560 | 6108 MB | 9 GB | 18.5 GB |  25.8 W | 7.93 [12.38] GB/s<br>AVG 40%; MAX 58% | 80 miunt |
-| 3072x2072 | xxxx MB | xx GB | xxx GB |  - | xx% | ~4 godziny|
-| 4096x4096 | xxxx MB | xx GB | xxx GB |  - | xx% | ~12 godzin |
+| 2560x2560 | 6091 MB | 9 GB | 18.5 GB |  26 W | 5.82[11.90] GB/s<br>AVG 40%; MAX 50% | 2 h 38 min |
+| 3072x2072 | 6121 MB | 12 GB | 24.5 GB |  26 W | 5.61[9.14] GB/s<br>AVG 39%; MAX 58% | 3 h 49 min |
+| 4096x4096 | - MB | - GB | - GB |  - | xx% | - |
 * **Interfejs:** PCIe 4.0 x16 (praca w trybie **PCIe 3.0 x16** z uwagi na ograniczenia kontrolera w Intel Core i7-9700).
